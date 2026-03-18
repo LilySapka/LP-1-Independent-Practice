@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Weather Season Game</title>
+
+<style>
+body { font-family: Arial; text-align: center; }
+.weather-box {
+  font-size: 28px;
+  background: black;
+  color: white;
+  padding: 20px;
+  margin: 20px auto;
+  width: 320px;
+}
+img { width: 120px; }
+button {
+  padding: 15px;
+  margin: 8px;
+  font-size: 18px;
+}
+.hint { background: yellow; padding: 10px; margin-top: 10px; }
+</style>
+</head>
+
+<body>
+
+<h1>🌦️ Weather Season Game</h1>
+
+<div id="login">
+  <h2>Enter Your Name:</h2>
+  <input id="studentName" placeholder="Your name">
+  <button onclick="startGame()">Start</button>
+</div>
+
+<div id="game" style="display:none;">
+  <div class="weather-box">
+    <div id="weatherText"></div>
+    <img id="weatherImage">
+  </div>
+
+  <button onclick="checkAnswer('winter')">❄️ Winter</button>
+  <button onclick="checkAnswer('spring')">🌸 Spring</button>
+  <button onclick="checkAnswer('summer')">☀️ Summer</button>
+  <button onclick="checkAnswer('fall')">🍂 Fall</button>
+
+  <p id="result"></p>
+  <div id="hintBox"></div>
+
+  <p>Score: <span id="score">0</span>/<span id="total">0</span></p>
+</div>
+
+<script>
+const WEB_APP_URL = "PASTE_YOUR_URL_HERE";
+
+// Balanced pools
+const seasons = {
+  winter: [
+    { text: "Cold and snowy", img: "https://cdn-icons-png.flaticon.com/512/642/642102.png", hint: "Cold = winter!" },
+    { text: "Cold and sunny", img: "https://cdn-icons-png.flaticon.com/512/869/869869.png", hint: "Cold means winter." },
+    { text: "Cold and cloudy", img: "https://cdn-icons-png.flaticon.com/512/414/414825.png", hint: "Cold weather = winter." }
+  ],
+  spring: [
+    { text: "Warm and rainy", img: "https://cdn-icons-png.flaticon.com/512/1163/1163624.png", hint: "Warm rain = spring!" }
+  ],
+  summer: [
+    { text: "Hot and sunny", img: "https://cdn-icons-png.flaticon.com/512/869/869869.png", hint: "Hot = summer!" },
+    { text: "Hot and cloudy", img: "https://cdn-icons-png.flaticon.com/512/414/414825.png", hint: "Hot weather = summer." },
+    { text: "Hot and rainy", img: "https://cdn-icons-png.flaticon.com/512/1163/1163624.png", hint: "Hot rain = summer." }
+  ],
+  fall: [
+    { text: "Warm and cloudy", img: "https://cdn-icons-png.flaticon.com/512/414/414825.png", hint: "Warm + cloudy = fall." }
+  ]
+};
+
+// rotation system
+let seasonOrder = ["winter","spring","summer","fall"];
+let index = 0;
+
+let current;
+let attempts = 0;
+let score = 0;
+let total = 0;
+let studentName = "";
+
+function startGame() {
+  studentName = document.getElementById("studentName").value;
+  if (!studentName) return alert("Enter your name!");
+
+  document.getElementById("login").style.display = "none";
+  document.getElementById("game").style.display = "block";
+
+  newQuestion();
+}
+
+function newQuestion() {
+  attempts = 0;
+
+  let season = seasonOrder[index % seasonOrder.length];
+  index++;
+
+  let options = seasons[season];
+  current = options[Math.floor(Math.random() * options.length)];
+  current.answer = season;
+
+  document.getElementById("weatherText").innerText = current.text;
+  document.getElementById("weatherImage").src = current.img;
+  document.getElementById("result").innerText = "";
+  document.getElementById("hintBox").innerHTML = "";
+}
+
+function checkAnswer(choice) {
+  total++;
+  document.getElementById("total").innerText = total;
+
+  if (choice === current.answer) {
+    score++;
+    document.getElementById("score").innerText = score;
+    document.getElementById("result").innerText = "✅ Correct!";
+    setTimeout(newQuestion, 1200);
+  } else {
+    attempts++;
+    document.getElementById("result").innerText = "❌ Try again";
+
+    if (attempts >= 2) {
+      document.getElementById("hintBox").innerHTML =
+        "<div class='hint'>💡 " + current.hint + "</div>";
+    }
+  }
+}
+
+// send data when leaving
+window.addEventListener("beforeunload", function () {
+  if (!studentName) return;
+
+  fetch(WEB_APP_URL, {
+    method: "POST",
+    body: JSON.stringify({
+      name: studentName,
+      correct: score,
+      total: total
+    })
+  });
+});
+</script>
+
+</body>
+</html>
